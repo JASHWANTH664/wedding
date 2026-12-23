@@ -19,5 +19,5 @@ if (splash) {
     window.setTimeout(() => splash.remove(), 520);
   };
   splash.addEventListener('click', hideSplash, { once: true });
-  window.setTimeout(hideSplash, 1400);
+  window.setTimeout(hideSplash, 5000);
 }
