@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
   signInWithRedirect,
@@ -138,11 +139,45 @@ export function RsvpSection({ language }: { language: LanguageMode }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isAdmin = Boolean(
-    user && user.emailVerified && user.email === HOST_ADMIN_EMAIL
+    user &&
+      user.emailVerified &&
+      user.email?.toLowerCase() === HOST_ADMIN_EMAIL.toLowerCase()
   );
 
-  // Track auth state
+  // Track auth state and capture redirect sign-in results/errors
   useEffect(() => {
+    getRedirectResult(auth)
+      .then((cred) => {
+        if (
+          cred?.user &&
+          (cred.user.email?.toLowerCase() !== HOST_ADMIN_EMAIL.toLowerCase() ||
+            !cred.user.emailVerified)
+        ) {
+          setAuthMessage(
+            `Signed in as ${cred.user.email}. Only ${HOST_ADMIN_EMAIL} can view RSVP responses.`
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        const code =
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code: unknown }).code)
+            : '';
+        if (code === 'auth/unauthorized-domain') {
+          setAuthMessage(
+            `Domain "${window.location.hostname}" is not authorized yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+          );
+        } else if (code) {
+          setAuthMessage(`Sign-in failed (${code}).`);
+        }
+      });
+
+    if (window.location.hash === '#admin') {
+      window.setTimeout(() => {
+        document.getElementById('admin-responses')?.scrollIntoView({ behavior: 'smooth' });
+      }, 200);
+    }
+
     return onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
@@ -199,7 +234,8 @@ export function RsvpSection({ language }: { language: LanguageMode }) {
       },
       (error) => {
         setLoadingEntries(false);
-        setLoadError('Unable to load RSVP responses right now.');
+        const msg = error instanceof Error ? error.message : String(error);
+        setLoadError(`Unable to load RSVP responses (${msg}).`);
         try {
           handleFirestoreError(error, OperationType.LIST, path);
         } catch {
@@ -380,7 +416,10 @@ export function RsvpSection({ language }: { language: LanguageMode }) {
     setAuthMessage(null);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
-      if (cred.user.email !== HOST_ADMIN_EMAIL || !cred.user.emailVerified) {
+      if (
+        cred.user.email?.toLowerCase() !== HOST_ADMIN_EMAIL.toLowerCase() ||
+        !cred.user.emailVerified
+      ) {
         setAuthMessage(
           'Access denied. Only the designated wedding admin can view submitted RSVP responses.'
         );
