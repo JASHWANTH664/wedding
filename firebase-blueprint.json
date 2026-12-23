@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "Rsvp": {
+      "title": "Rsvp",
+      "description": "Public wedding RSVP and blessing entry displayed on the invitation website without PII.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the guest or family responding."
+        },
+        "attendance": {
+          "type": "string",
+          "enum": [
+            "Yes, I will attend",
+            "Maybe",
+            "Sorry, can't come"
+          ],
+          "description": "Attendance response status."
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "Groom's side",
+            "Bride's side"
+          ],
+          "description": "Whether the guest is from the groom's or bride's family side."
+        },
+        "guests": {
+          "type": "integer",
+          "description": "Number of attending guests between 1 and 30."
+        },
+        "event": {
+          "type": "string",
+          "enum": [
+            "Pen Azhaippu and Wedding",
+            "Wedding",
+            "Pen Azhaippu"
+          ],
+          "description": "Selected celebration events."
+        },
+        "wishes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional blessings or wishes shown on the wedding website."
+        },
+        "hasPhone": {
+          "type": "boolean",
+          "description": "Indicates whether the guest provided a private phone number stored in rsvpContacts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded at submission."
+        }
+      },
+      "required": [
+        "name",
+        "attendance",
+        "side",
+        "guests",
+        "event",
+        "wishes",
+        "hasPhone",
+        "createdAt"
+      ]
+    },
+    "RsvpContact": {
+      "title": "RsvpContact",
+      "description": "Private guest phone number split into a restricted collection readable only by verified family admins.",
+      "type": "object",
+      "properties": {
+        "rsvpId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matching document ID in the public rsvps collection."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Guest name matching the linked RSVP entry."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 25,
+          "pattern": "^[0-9+()\\-\\s]{5,25}$",
+          "description": "Optional private mobile number visible only to verified family admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded at submission."
+        }
+      },
+      "required": [
+        "rsvpId",
+        "name",
+        "phone",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rsvps/{rsvpId}": {
+      "schema": {
+        "$ref": "#/entities/Rsvp"
+      },
+      "description": "Wedding RSVP entries and wishes submitted by guests; readable and deletable exclusively by the verified admin."
+    },
+    "/rsvpContacts/{rsvpId}": {
+      "schema": {
+        "$ref": "#/entities/RsvpContact"
+      },
+      "description": "Private guest mobile numbers accessible exclusively to the verified admin."
+    }
+  }
+}

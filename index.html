@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b171c" />
+    <title>D.K. Sri Balaguru &amp; K. Kamatchi — Wedding Invitation</title>
+    <meta
+      name="description"
+      content="A luxury bilingual Tamil and English wedding invitation for D.K. Sri Balaguru and K. Kamatchi on 11 February 2027 in Tiruvannamalai, with live countdown, event schedule, calendar export, downloadable keepsake card, and WhatsApp RSVP."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/images/wedding-invitation.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/images/wedding-invitation.png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/wedding-invitation.png"
+    />
+    <meta property="og:title" content="D.K. Sri Balaguru &amp; K. Kamatchi — Wedding Invitation" />
+    <meta
+      property="og:description"
+      content="Join us in celebrating the wedding of D.K. Sri Balaguru and K. Kamatchi on Thursday, 11 February 2027 at Vada Veedhi Sri Subramaniya Swamy Temple, Tiruvannamalai."
+    />
+    <meta property="og:site_name" content="sribalagurukamatchi.web.app" />
+    <meta property="og:url" content="https://sribalagurukamatchi.web.app/" />
+    <meta
+      property="og:image"
+      content="/images/wedding-invitation.png"
+    />
+    <link rel="canonical" href="https://sribalagurukamatchi.web.app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="/images/wedding-invitation.png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      #wedding-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        text-align: center;
+        background: radial-gradient(ellipse at center, #6b242a 0%, #3d1317 65%, #2b0f13 100%);
+        transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), visibility 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      #wedding-splash.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #wedding-splash img {
+        max-width: min(86vw, 340px);
+        max-height: 62vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border: 5px solid #fffdf8;
+        outline: 1px solid #d9be86;
+        box-shadow: 0 24px 68px rgba(0, 0, 0, 0.48);
+      }
+      #wedding-splash .splash-kicker {
+        margin: 0;
+        font-family: "Noto Serif Tamil", "Cormorant Garamond", serif;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: #d9be86;
+      }
+      #wedding-splash .splash-names {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(26px, 5.2vw, 40px);
+        font-weight: 600;
+        line-height: 1.15;
+        color: #fffaf0;
+        letter-spacing: 0.02em;
+      }
+      #wedding-splash .splash-amp {
+        font-style: italic;
+        font-weight: 400;
+        color: #e9d7b1;
+        margin: 0 8px;
+      }
+      #wedding-splash .splash-date {
+        margin: 2px 0 0;
+        font-family: "Manrope", system-ui, sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #e9d7b1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wedding-splash" role="presentation">
+      <img
+        src="/images/wedding-invitation.png"
+        alt="D.K. Sri Balaguru & K. Kamatchi Wedding Invitation"
+      />
+      <div>
+        <p class="splash-kicker">திருமண அழைப்பிதழ் · Wedding Invitation</p>
+        <p class="splash-names">
+          D.K. Sri Balaguru<span class="splash-amp">&amp;</span>K. Kamatchi
+        </p>
+        <p class="splash-date">11 February 2027 · Tiruvannamalai</p>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

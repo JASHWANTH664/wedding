@@ -1,0 +1,6 @@
+{
+  "name": "D.K. Sri Balaguru & K. Kamatchi — Wedding Invitation",
+  "description": "A luxury bilingual Tamil and English wedding invitation for D.K. Sri Balaguru and K. Kamatchi on 11 February 2027 in Tiruvannamalai, with live countdown, event schedule, calendar export, downloadable keepsake card, and WhatsApp RSVP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

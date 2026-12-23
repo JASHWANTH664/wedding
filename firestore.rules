@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified family host admin (requires email_verified == true)
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'hemanth123456782015@gmail.com';
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll([
+          'name',
+          'attendance',
+          'side',
+          'guests',
+          'event',
+          'wishes',
+          'hasPhone',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'attendance',
+          'side',
+          'guests',
+          'event',
+          'wishes',
+          'hasPhone',
+          'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.attendance is string
+        && data.attendance in [
+          'Yes, I will attend',
+          'Maybe',
+          "Sorry, can't come"
+        ]
+        && data.side is string
+        && data.side in [
+          "Groom's side",
+          "Bride's side"
+        ]
+        && data.guests is int
+        && data.guests >= 1
+        && data.guests <= 30
+        && data.event is string
+        && data.event in [
+          'Pen Azhaippu and Wedding',
+          'Wedding',
+          'Pen Azhaippu'
+        ]
+        && data.wishes is string
+        && data.wishes.size() <= 500
+        && data.hasPhone is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRsvpContact(data, rsvpId) {
+      return data.keys().hasAll([
+          'rsvpId',
+          'name',
+          'phone',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'rsvpId',
+          'name',
+          'phone',
+          'createdAt'
+        ])
+        && data.rsvpId is string
+        && data.rsvpId == rsvpId
+        && isValidId(data.rsvpId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.phone is string
+        && data.phone.size() >= 5
+        && data.phone.size() <= 25
+        && data.phone.matches('^[0-9+()\\-\\s]{5,25}$')
+        && data.createdAt is timestamp;
+    }
+
+    // RSVP and blessing entries — guests can submit, ONLY verified admin can read or delete
+    match /rsvps/{rsvpId} {
+      allow get: if isAdmin() && isValidId(rsvpId);
+      allow list: if isAdmin() && resource.data.attendance in [
+        'Yes, I will attend',
+        'Maybe',
+        "Sorry, can't come"
+      ];
+      allow create: if isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && incoming().createdAt == request.time
+        && (
+          incoming().hasPhone == false
+          || existsAfter(/databases/$(database)/documents/rsvpContacts/$(rsvpId))
+        );
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(rsvpId);
+    }
+
+    // Split private contact numbers — strictly admin-read only
+    match /rsvpContacts/{rsvpId} {
+      allow get: if isAdmin() && isValidId(rsvpId);
+      allow list: if isAdmin() && resource.data.rsvpId is string;
+      allow create: if isValidId(rsvpId)
+        && isValidRsvpContact(incoming(), rsvpId)
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/rsvps/$(rsvpId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(rsvpId);
+    }
+  }
+}

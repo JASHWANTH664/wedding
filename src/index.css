@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wine-950: #2b0f13;
+  --color-wine-900: #3d1317;
+  --color-wine-800: #4b171c;
+  --color-wine-700: #6b242a;
+  --color-gold-700: #856026;
+  --color-gold-600: #a07634;
+  --color-gold-500: #b28a48;
+  --color-gold-300: #d9be86;
+  --color-gold-200: #e9d7b1;
+  --color-cream-50: #fffdf8;
+  --color-cream-100: #fbf6eb;
+  --color-cream-200: #f3e9d6;
+  --color-cream-300: #e6d7bd;
+  --color-ink-900: #2c1e18;
+  --color-ink-700: #544035;
+  --color-ink-500: #705c4e;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --font-tamil: "Noto Serif Tamil", "Cormorant Garamond", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-tamil {
+  font-family: var(--font-tamil);
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(255, 252, 245, 0.94) 0%, rgba(247, 237, 218, 0.9) 62%, rgba(235, 218, 187, 0.95) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
