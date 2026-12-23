@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   User,
 } from 'firebase/auth';
@@ -384,9 +385,46 @@ export function RsvpSection({ language }: { language: LanguageMode }) {
           'Access denied. Only the designated wedding admin can view submitted RSVP responses.'
         );
       }
-    } catch {
-      setAuthMessage('Sign-in was canceled or blocked.');
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthMessage(
+          `Domain "${window.location.hostname}" is not authorized yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthMessage(
+          'Your browser blocked the sign-in popup. Allow popups for this site or use Redirect Sign-In below.'
+        );
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthMessage('Sign-in window was closed before completing.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthMessage('Google Sign-In is disabled in Firebase Authentication settings.');
+      } else {
+        setAuthMessage(`Sign-in failed (${code || 'blocked'}). Try Redirect Sign-In below or check Authorized domains.`);
+      }
     } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleAdminRedirectSignIn = async () => {
+    setAuthBusy(true);
+    setAuthMessage(null);
+    try {
+      await signInWithRedirect(auth, googleProvider);
+    } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : '';
+      setAuthMessage(
+        code === 'auth/unauthorized-domain'
+          ? `Domain "${window.location.hostname}" is not authorized yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+          : `Redirect sign-in failed (${code || 'error'}).`
+      );
       setAuthBusy(false);
     }
   };
@@ -724,7 +762,19 @@ export function RsvpSection({ language }: { language: LanguageMode }) {
                 </button>
               )}
               {authMessage && (
-                <p className="text-xs text-wine-800">{authMessage}</p>
+                <div className="flex flex-col items-center gap-2 max-w-md">
+                  <p className="text-xs text-wine-800">{authMessage}</p>
+                  {!user && authMessage.includes('Redirect Sign-In') && (
+                    <button
+                      type="button"
+                      disabled={authBusy}
+                      onClick={() => void handleAdminRedirectSignIn()}
+                      className="text-xs font-medium text-wine-800 underline underline-offset-4 decoration-gold-600 hover:text-wine-700 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Try Redirect Sign-In
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           ) : (
